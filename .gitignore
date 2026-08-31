@@ -1,0 +1,28 @@
+# Python
+venv/
+airflow_venv/
+__pycache__/
+*.pyc
+
+# Env / secrets
+.env
+
+# dbt
+target/
+dbt_packages/
+logs/
+dbt_project/profiles.yml
+
+# Airflow
+airflow/logs/
+airflow/*.db
+airflow/airflow.cfg
+airflow/webserver_config.py
+airflow/standalone_admin_password.txt
+
+# NEPSE ingestion scratch files
+ingestion/nepse_data.json
+
+# OS
+.DS_Store
+Thumbs.db

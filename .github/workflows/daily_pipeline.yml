@@ -1,0 +1,65 @@
+name: NEPSE Daily Pipeline
+
+on:
+  schedule:
+    # 16:15 NST = 10:30 UTC. NEPSE trades Sun-Thu, so run those days only.
+    - cron: "30 10 * * 1,2,3,4,5"
+  workflow_dispatch: {}   # allows manual trigger from the GitHub UI (Actions tab -> Run workflow)
+
+jobs:
+  ingest-and-transform:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install ingestion dependencies
+        run: pip install -r ingestion/requirements.txt
+
+      - name: Run NEPSE ingestion
+        working-directory: ingestion
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: python fetch_nepse_data.py
+
+      - name: Install dbt
+        run: pip install dbt-postgres
+
+      - name: Create dbt profiles.yml from secrets
+        working-directory: dbt_project
+        run: |
+          cat > profiles.yml << EOF
+          nepse_pipeline:
+            target: dev
+            outputs:
+              dev:
+                type: postgres
+                host: "${{ secrets.SUPABASE_HOST }}"
+                user: "${{ secrets.SUPABASE_USER }}"
+                password: "${{ secrets.SUPABASE_PASSWORD }}"
+                port: 6543
+                dbname: postgres
+                schema: dbt_dev
+                threads: 4
+          EOF
+
+      - name: Run dbt deps
+        working-directory: dbt_project
+        run: dbt deps
+
+      - name: Run dbt models
+        working-directory: dbt_project
+        env:
+          DBT_PROFILES_DIR: .
+        run: dbt run
+
+      - name: Run dbt tests
+        working-directory: dbt_project
+        env:
+          DBT_PROFILES_DIR: .
+        run: dbt test

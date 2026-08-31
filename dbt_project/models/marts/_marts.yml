@@ -1,0 +1,41 @@
+version: 2
+
+models:
+  - name: mart_daily_returns
+    description: "One row per stock per trade date, with % change vs previous close."
+    columns:
+      - name: symbol
+        tests:
+          - not_null
+      - name: pct_change
+        description: "Daily percentage change in closing price."
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - trade_date
+            - symbol
+
+  - name: mart_top_movers
+    description: "Top 10 gainers and top 10 losers by % change, per trade date."
+    columns:
+      - name: mover_type
+        tests:
+          - accepted_values:
+              values: ["top_gainer", "top_loser"]
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - trade_date
+            - symbol
+
+  - name: mart_moving_averages
+    description: "7-day and 30-day rolling average closing price per stock."
+    columns:
+      - name: symbol
+        tests:
+          - not_null
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - trade_date
+            - symbol

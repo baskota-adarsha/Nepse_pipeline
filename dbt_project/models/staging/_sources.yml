@@ -1,0 +1,8 @@
+version: 2
+
+sources:
+  - name: raw
+    schema: raw
+    tables:
+      - name: daily_prices
+        description: "Raw daily price data ingested from NEPSE, loaded by the Python ingestion script."
