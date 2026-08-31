@@ -17,7 +17,7 @@ orchestration, transformation, testing, and observability.
 ## See it running
 
 **Live GitHub Actions pipeline** (runs daily, Mon-Fri, fully automated):
-[View recent runs →](https://github.com/YOUR_USERNAME/Nepse_pipeline/actions)
+[View recent runs →](https://github.com/baskota-adarsha/Nepse_pipeline/actions)
 
 ### Airflow orchestration (local development/demo)
 
